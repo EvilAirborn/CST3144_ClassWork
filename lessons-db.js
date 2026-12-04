@@ -1,6 +1,11 @@
-async function fetchLessons() {
-    const response = await fetch("https://m01033609-skillspace.onrender.com/lessons");
+async function fetchLessons(searchTerm = "") {
+    let url = "https://m01033609-skillspace.onrender.com/lessons";
 
+    if (searchTerm) {
+        url = `https://m01033609-skillspace.onrender.com/lessons?q=${encodeURIComponent(searchTerm)}`;
+    }
+
+    const response = await fetch(url);
 
     if (!response.ok) {
         throw new Error(`Could not load lessons (HTTP ${response.status}).`);

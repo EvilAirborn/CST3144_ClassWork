@@ -439,6 +439,33 @@ button:active, .btns:active {
         flex-direction: column;
     }
 }
+.search-controls {
+    flex: 0 0 100%;
+    box-sizing: border-box;
+    display: flex;
+    justify-content: center;
+}
+
+.search-group {
+    width: 100%;
+    max-width: 620px;
+}
+
+.search-group label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 700;
+    color: #142f21;
+}
+
+.search-group .input-group {
+    max-width: 600px;
+}
+@media (max-width: 768px) {
+    .search-group .input-group {
+        max-width: 100%;
+    }
+}
 /* Checkout Page CSS */
 .cart-summary {
     width: 90%;

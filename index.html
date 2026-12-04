@@ -109,10 +109,27 @@
                 <h2 class="shop-heading">Shop Lessons</h2>
                 <p v-if="lessonsError" role="alert">{{lessonsError}}</p>
                 <div v-if="showLesson" class="flex-container" id="lessons">
+                    <!-- Search Via Backend API -->
+                    <div class="search-controls">
+                        <div class="search-group">
+                            <label for="lesson-search">Search lessons:</label>
+                            <div class="input-group">
+                                <input id="lesson-search"
+                                    type="search"
+                                    class="form-control"
+                                    v-model.trim="searchTerm"
+                                    @keyup.enter="searchLessons"
+                                    placeholder="Try a subject or location">
+                                <button type="button"
+                                        @click="searchLessons"
+                                        :disabled="loadingLessons">
+                                    Search
+                                </button>
+                            </div>
+                        </div>
+                    </div>
 
-                    <div v-if="showLesson" class="sort-controls">
-                        <!-- For searching: Use backend (DB: Pending for later works)..
-                         For Sorting is from front end. -->
+                    <div class="sort-controls">
                         <!-- Sort By Section -->
                         <div class="sort-group">
                             <p>Sort by:</p>
@@ -339,6 +356,7 @@
                     sitename: 'skillspace',
                     showLesson: true,
                     loadingLessons: true,
+                    searchTerm: "",
                     lessons: [],
                     lessonsError: "",
                     sortBy: "title",
@@ -365,6 +383,19 @@
                     cart: [],
                 },
                 methods:{
+                    async searchLessons() {
+                        this.loadingLessons = true;
+                        this.lessonsError = "";
+
+                        try {
+                            this.lessons = await fetchLessons(this.searchTerm);
+                        } catch (error) {
+                            console.error("Failed to search lessons:", error);
+                            this.lessonsError = "Unable to search lessons. Please try again.";
+                        } finally {
+                            this.loadingLessons = false;
+                        }
+                    },
                     addToCart: function(lesson) {
                         this.cart.push(lesson.id)
                         lesson.availableInventory -= 1

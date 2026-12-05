@@ -287,7 +287,8 @@
 
                                 <label>
                                     Zip Code
-                                    <input v-model.number="order.zip">
+                                    <!-- Using v-model.trim instead of v-model.number to prevent leading zeros -->
+                                    <input v-model.trim="order.zip">
                                 </label>
                             </div>
 
@@ -315,7 +316,7 @@
                                 </label>
                             </div>
 
-                            <button type="button" class="place-order" @click="submitForm" :disabled="!canCheckout">Place Order</button>
+                            <button type="button" class="place-order" @click="submitForm" :disabled="!canCheckout || cart.length === 0">Place Order</button>
                         </div>
 
                         <h2>Order Information</h2>
@@ -403,11 +404,6 @@
                     showCheckout() {
                         this.showLesson = this.showLesson ? false : true;
                     },
-                    submitForm() {
-                        if (!this.canCheckout) return;
-
-                        alert('Order submitted!!!!');
-                    },
                     canAddToCart: function(lesson) {
                         // return this.lesson.availableInventory > this.cartItemCount;
                         return lesson.availableInventory > 0;
@@ -427,6 +423,80 @@
                     onlyDigits(event) {
                         this.order.phone = event.target.value.replace(/[^0-9]/g, "");
                         event.target.value = this.order.phone;
+                    },
+                    async submitForm() {
+                        if (!this.canCheckout || this.cart.length === 0) return;
+
+                        const items = [];
+                        
+                        // Count the quantity of each lesson in the cart
+                        for (const lessonId of this.cart) {
+                            const item = items.find(function (item) {
+                                return item.lessonId === lessonId;
+                            });
+
+                            if (item) {
+                                item.quantity += 1;
+                            } else {
+                                items.push({ lessonId: lessonId, quantity: 1 });
+                            }
+                        }
+                        // Create the order object to send to the API (to push to mongodb)
+                        const order = {
+                            firstName: this.order.firstName,
+                            lastName: this.order.lastName,
+                            phone: this.order.phone,
+                            billingDetails: {
+                                address: this.order.address,
+                                city: this.order.city,
+                                emirate: this.order.emirate,
+                                zip: this.order.zip,
+                            },
+                            items: items,
+                        };
+                        // Send the order to the API.
+                        try {
+                            const response = await fetch(API_BASE_URL + "/order", {
+                                method: "POST",
+                                headers: { "Content-Type": "application/json" },
+                                body: JSON.stringify(order),
+                            });
+
+                            if (!response.ok) throw new Error("Could not save the order.");
+
+                            this.cart = [];
+                        } catch (error) {
+                            alert(error.message);
+                            return;
+                        }
+                        // Update the available inventory for each lesson in the cart.
+                        try {
+                            const lessons = await fetchLessons();
+                            // Loop through each item in the order and update the available inventory for the corresponding lesson.
+                            for (const item of items) {
+                                const lesson = lessons.find(function (currentLesson) {
+                                    return currentLesson.id === item.lessonId;
+                                });
+                                // Error handling for insufficient spaces
+                                if (!lesson || lesson.availableInventory < item.quantity) {
+                                    throw new Error("Insufficient spaces.");
+                                }
+
+                                const remainingSpaces = lesson.availableInventory - item.quantity;
+                                const response = await fetch(API_BASE_URL + "/lessons/" + item.lessonId, {
+                                    method: "PUT",
+                                    headers: { "Content-Type": "application/json" },
+                                    body: JSON.stringify({ availableInventory: remainingSpaces }),
+                                });
+
+                                if (!response.ok) throw new Error("Could not update spaces.");
+                            }
+
+                            alert("Order submitted.");
+                            await this.searchLessons();
+                        } catch (error) {
+                            alert("Order saved, but the stock update did not finish.");
+                        }
                     },
 
                 },

@@ -1,8 +1,9 @@
+const API_BASE_URL = "https://m01033609-skillspace.onrender.com";
 async function fetchLessons(searchTerm = "") {
-    let url = "https://m01033609-skillspace.onrender.com/lessons";
+    let url = API_BASE_URL + "/lessons";
 
     if (searchTerm) {
-        url = `https://m01033609-skillspace.onrender.com/lessons?q=${encodeURIComponent(searchTerm)}`;
+        url += "?q=" + encodeURIComponent(searchTerm);
     }
 
     const response = await fetch(url);

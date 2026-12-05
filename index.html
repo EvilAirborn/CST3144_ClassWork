@@ -291,31 +291,6 @@
                                     <input v-model.trim="order.zip">
                                 </label>
                             </div>
-
-                            <label class="checkout-choice">
-                                <input type="checkbox"
-                                    v-model="order.gift"
-                                    :true-value="order.giftTrue"
-                                    :false-value="order.giftFalse">
-                                Ship As Gift?
-                            </label>
-
-                            <div class="checkout-choice">
-                                <strong>Shipment to:</strong>
-
-                                <label>
-                                    <input type="radio" name="shipment"
-                                        value="Home" v-model="order.method">
-                                    Home
-                                </label>
-
-                                <label>
-                                    <input type="radio" name="shipment"
-                                        value="Business" v-model="order.method">
-                                    Business
-                                </label>
-                            </div>
-
                             <button type="button" class="place-order" @click="submitForm" :disabled="!canCheckout || cart.length === 0">Place Order</button>
                         </div>
 
@@ -327,8 +302,6 @@
                         <p>City: {{order.city}}</p>
                         <p>Emirate: {{order.emirate}}</p>
                         <p>Zip: {{order.zip}}</p>
-                        <p>Gift?: {{order.gift}}</p>
-                        <p>Shipment To: {{order.method}}</p>
                     </div>  
                 </div>  
             </div>
@@ -375,11 +348,7 @@
                         address: "",
                         city: "",
                         zip: "",
-                        gift: "",
                         emirate: "",
-                        giftTrue: "Send as a gift",
-                        giftFalse: "Do not send as a gift",
-                        method: "Home",
                     },
                     cart: [],
                 },

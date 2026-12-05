@@ -287,7 +287,7 @@
 
                                 <label>
                                     Zip Code
-                                    <!-- Using v-model.trim instead of v-model.number to prevent leading zeros -->
+                                    <!-- Using v-model.trim instead of v-model.number to preserve leading zeros -->
                                     <input v-model.trim="order.zip">
                                 </label>
                             </div>
@@ -472,17 +472,6 @@
                 computed:{
                     cartItemCount: function() {
                         return this.cart.length || 0;
-                    },
-                    sortedLessons_old() {
-                        let  lessonArray = this.lessons.slice(0);
-                        function compare (a,b) {
-                            if (a.price > b.price)
-                                return 1;
-                            if (a.price < b.price)
-                                return -1;
-                            return 0;
-                        }
-                        return lessonArray.sort(compare)
                     },
                     sortedLessons() {
                         let lessonArray = this.lessons.slice(0);

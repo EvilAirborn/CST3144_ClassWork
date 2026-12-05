@@ -564,18 +564,6 @@ button:active, .btns:active {
     outline-offset: 2px;
 }
 
-.checkout-choice {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 12px;
-    margin: 20px 0;
-}
-
-.checkout-choice input {
-    accent-color: #006051;
-}
-
 .place-order {
     margin-top: 8px;
     padding: 12px 24px;

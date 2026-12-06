@@ -584,3 +584,11 @@ button:active, .btns:active {
     transform: none;
     box-shadow: none;
 }
+dialog {
+    color: #142f21;
+    background: #f9fbf8;
+    border: 1px solid #dce5dc;
+    border-radius: 16px;
+    padding: 24px;
+    max-width: calc(100% - 32px);
+}

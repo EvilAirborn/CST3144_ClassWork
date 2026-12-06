@@ -403,6 +403,23 @@ button:active, .btns:active {
     height: auto;
     margin: -20px -20px 0;
 }
+.tutor-filter {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    color: #142f21;
+    font-weight: 700;
+}
+
+.tutor-filter select {
+    padding: 8px 12px;
+    border: 1px solid #dce5dc;
+    border-radius: 8px;
+    background: #fff;
+    color: #142f21;
+    font: inherit;
+    font-weight: 400;
+}
 .sort-controls {
     flex: 0 0 100%;
     box-sizing: border-box;

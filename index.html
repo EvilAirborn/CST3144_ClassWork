@@ -294,14 +294,39 @@
                             <button type="button" class="place-order" @click="submitForm" :disabled="!canCheckout || cart.length === 0">Place Order</button>
                         </div>
 
-                        <h2>Order Information</h2>
-                        <p>First Name: {{order.firstName}}</p>
-                        <p>Last Name: {{order.lastName}}</p>
-                        <p>Phone Number: {{order.phone}}</p>
-                        <p>Address: {{order.address}}</p>
-                        <p>City: {{order.city}}</p>
-                        <p>Emirate: {{order.emirate}}</p>
-                        <p>Zip: {{order.zip}}</p>
+                        <dialog ref="orderDialog" aria-labelledby="order-dialog-title" @cancel.prevent>
+                            <div v-if="orderSummary">
+                                <h2 id="order-dialog-title">Order confirmed</h2>
+
+                                <p>Name: {{ orderSummary.firstName }} {{ orderSummary.lastName }}</p>
+                                <p>Phone: {{ orderSummary.phone }}</p>
+                                <p v-if="orderSummary.billingDetails.address">
+                                    Address: {{ orderSummary.billingDetails.address }}
+                                </p>
+                                <p v-if="orderSummary.billingDetails.city">
+                                    City: {{ orderSummary.billingDetails.city }}
+                                </p>
+                                <p v-if="orderSummary.billingDetails.emirate">
+                                    Emirate: {{ orderSummary.billingDetails.emirate }}
+                                </p>
+                                <p v-if="orderSummary.billingDetails.zip">
+                                    ZIP code: {{ orderSummary.billingDetails.zip }}
+                                </p>
+
+                                <h3>Booked lessons</h3>
+                                <ul>
+                                    <li v-for="item in orderSummary.items" :key="item.lessonId">
+                                        {{ item.title }} · ID {{ item.lessonId }} · Quantity {{ item.quantity }}
+                                    </li>
+                                </ul>
+
+                                <form method="dialog">
+                                    <button type="submit">Close</button>
+                                </form>
+                            </div>
+
+                            <h2 v-else id="order-dialog-title" role="status">Placing order…</h2>
+                        </dialog>
                     </div>  
                 </div>  
             </div>
@@ -350,6 +375,7 @@
                         zip: "",
                         emirate: "",
                     },
+                    orderSummary: null,
                     cart: [],
                 },
                 methods:{
@@ -423,6 +449,8 @@
                             },
                             items: items,
                         };
+                        this.orderSummary = null;
+                        this.$refs.orderDialog.showModal();
                         // Send the order to the API.
                         try {
                             const response = await fetch(API_BASE_URL + "/order", {
@@ -435,6 +463,7 @@
 
                             this.cart = [];
                         } catch (error) {
+                            this.$refs.orderDialog.close();
                             alert(error.message);
                             return;
                         }
@@ -459,11 +488,13 @@
                                 });
 
                                 if (!response.ok) throw new Error("Could not update spaces.");
+                                item.title = lesson.title;
                             }
 
-                            alert("Order submitted.");
+                            this.orderSummary = order;
                             await this.searchLessons();
                         } catch (error) {
+                            this.$refs.orderDialog.close();
                             alert("Order saved, but the stock update did not finish.");
                         }
                     },

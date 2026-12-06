@@ -534,8 +534,8 @@
                         );
                     },
                     canCheckout() {
-                        let namePattern = /^[A-Za-z]+$/;
-                        let phonePattern = /^[0-9]+$/;
+                        const namePattern = /^[A-Za-z]+( [A-Za-z]+)*$/;
+                        const phonePattern = /^[0-9]+$/;
 
                         return namePattern.test(this.order.firstName) &&
                             namePattern.test(this.order.lastName) &&

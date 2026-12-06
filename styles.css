@@ -376,6 +376,12 @@ button:active, .btns:active {
     background: #FFF;
     box-shadow: 6px 6px 0 0 rgba(43, 43, 43, 0.30);
 }
+.lesson-box button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
 .lesson-title {
     background: #FF9587;
 

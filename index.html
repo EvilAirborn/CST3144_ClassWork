@@ -174,21 +174,14 @@
                         <p>Location: {{lesson.location}}</p>
                         <p>Available Slots: {{lesson.availableInventory}}</p>
                         <p>Price: {{lesson.price}}$</p>
-                        <button v-on:click="addToCart(lesson)" v-if="lesson.availableInventory > 5">
+                        
+                        <button type="button"
+                                @click="addToCart(lesson)"
+                                :disabled="!canAddToCart(lesson)">
                             Add to Cart
                         </button>
-                        <!-- button disabled="disabled" v-else>
-                            Out Of Stock
-                        </button -->
-                        <div v-else-if="lesson.availableInventory > 0 && lesson.availableInventory <= 5">
-                            <button v-on:click="addToCart(lesson)" v-if="canAddToCart(lesson)">
-                                Add to Cart
-                            </button>
-                            <span> Limited Stock</span>
-                        </div>
-                        <h3 v-else>
-                            Out Of Stock
-                        </h3> 
+                        <span v-if="lesson.availableInventory === 0">Out of stock</span>
+                        <span v-else-if="lesson.availableInventory <= 5">Limited stock</span>
                         <div id="ratings">
                             <br>
                             <span v-for="n in lesson.rating"><i class="fa-solid fa-star"></i></span>  

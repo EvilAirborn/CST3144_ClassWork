@@ -131,6 +131,15 @@
                     </div>
 
                     <div class="sort-controls">
+                        <label class="tutor-filter">
+                            Tutor
+                            <select v-model="selectedTeacher" @change="searchTerm = ''; searchLessons()">
+                                <option value="">All tutors</option>
+                                <option v-for="teacher in teachers" :key="teacher.id" :value="teacher.id">
+                                    {{ teacher.firstName }} {{ teacher.lastName }}
+                                </option>
+                            </select>
+                        </label>
                         <!-- Sort By Section -->
                         <div class="sort-group">
                             <p>Sort by:</p>
@@ -170,7 +179,7 @@
                         <p v-html="lesson.description">Course Description:</p>
                         <p>Course ID: {{lesson.id}}</p>
                         <p>Course Category: {{lesson.category}}</p>
-                        <p>Course Tutor: {{lesson.teacher}}</p>
+                        <p>Course Tutor: {{ lesson.teacher.firstName }} {{ lesson.teacher.lastName }}</p>
                         <p>Location: {{lesson.location}}</p>
                         <p>Available Slots: {{lesson.availableInventory}}</p>
                         <p>Price: {{lesson.price}}$</p>
@@ -210,7 +219,7 @@
                                     <div class="cart-details">
                                         <small>Lesson ID: {{lesson.id}}</small>
                                         <p>Category: {{lesson.category}}</p>
-                                        <p>Tutor: {{lesson.teacher}}</p>
+                                        <p>Tutor: {{ lesson.teacher.firstName }} {{ lesson.teacher.lastName }}</p>
                                         <p>Location: {{lesson.location}}</p>
                                     </div>
 
@@ -357,6 +366,8 @@
                     loadingLessons: true,
                     searchTerm: "",
                     lessons: [],
+                    teachers: [],
+                    selectedTeacher: "",
                     lessonsError: "",
                     sortBy: "title",
                     sortOrder: "asc",
@@ -507,6 +518,13 @@
                     },
                     sortedLessons() {
                         let lessonArray = this.lessons.slice(0);
+                        if (this.selectedTeacher) {
+                            const teacherId = this.selectedTeacher;
+
+                            lessonArray = lessonArray.filter(function (lesson) {
+                                return lesson.teacher && lesson.teacher.id === teacherId;
+                            });
+                        }
                         let direction = this.sortOrder === "asc" ? 1 : -1;
 
                         return lessonArray.sort((a, b) => {
@@ -548,6 +566,16 @@
             fetchLessons()
                 .then(loadedLessons => {
                     webstore.lessons = loadedLessons;
+                    const teacherIds = new Set();
+
+                    for (const lesson of loadedLessons) {
+                        const teacher = lesson.teacher;
+
+                        if (teacher && teacher.id && !teacherIds.has(teacher.id)) {
+                            webstore.teachers.push(teacher);
+                            teacherIds.add(teacher.id);
+                        }
+                    }
                 })
                 .catch(error => {
                     console.error("Failed to fetch lessons:", error);

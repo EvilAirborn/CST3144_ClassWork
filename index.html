@@ -327,7 +327,7 @@
                                 </ul>
 
                                 <form method="dialog">
-                                    <button type="submit">Close</button>
+                                    <button type="submit" @click="showLesson = true">Close</button>
                                 </form>
                             </div>
 
@@ -405,7 +405,7 @@
                     },
                     addToCart: function(lesson) {
                         if (!this.canAddToCart(lesson)) return;
-                        this.cart.push(lesson.id)
+                        this.cart.push(lesson)
                         lesson.availableInventory -= 1
                     },
                     showCheckout() {
@@ -416,11 +416,15 @@
                         return lesson.availableInventory > 0;
                     },
                     getQuantity(lesson) {
-                        return this.cart.filter(id => id === lesson.id).length;
+                        return this.cart.filter(function (item) {
+                            return item.id === lesson.id;
+                        }).length;
                     },
 
                     removeFromCart(lesson) {
-                        let index = this.cart.indexOf(lesson.id);
+                        const index = this.cart.findIndex(function (item) {
+                            return item.id === lesson.id;
+                        });
 
                         if (index !== -1) {
                             this.cart.splice(index, 1);
@@ -437,7 +441,8 @@
                         const items = [];
                         
                         // Count the quantity of each lesson in the cart
-                        for (const lessonId of this.cart) {
+                        for (const lesson of this.cart) {
+                            const lessonId = lesson.id;
                             const item = items.find(function (item) {
                                 return item.lessonId === lessonId;
                             });
@@ -548,9 +553,19 @@
                         });
                     },
                     cartLessons() {
-                        return this.lessons.filter(lesson =>
-                            this.cart.includes(lesson.id)
-                        );
+                        const lessons = [];
+
+                        for (const lesson of this.cart) {
+                            const existing = lessons.find(function (item) {
+                                return item.id === lesson.id;
+                            });
+
+                            if (!existing) {
+                                lessons.push(lesson);
+                            }
+                        }
+
+                        return lessons;
                     },
                     canCheckout() {
                         const namePattern = /^[A-Za-z]+( [A-Za-z]+)*$/;

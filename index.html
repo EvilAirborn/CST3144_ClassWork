@@ -393,6 +393,7 @@
                         }
                     },
                     addToCart: function(lesson) {
+                        if (!this.canAddToCart(lesson)) return;
                         this.cart.push(lesson.id)
                         lesson.availableInventory -= 1
                     },

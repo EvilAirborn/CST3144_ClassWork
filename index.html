@@ -395,7 +395,14 @@
                         this.lessonsError = "";
 
                         try {
-                            this.lessons = await fetchLessons(this.searchTerm);
+                            const lessons = await fetchLessons(this.searchTerm);
+
+                            for (const lesson of lessons) {
+                                const reservedSpaces = this.getQuantity(lesson);
+                                lesson.availableInventory = Math.max(0, lesson.availableInventory - reservedSpaces);
+                            }
+
+                            this.lessons = lessons;
                         } catch (error) {
                             console.error("Failed to search lessons:", error);
                             this.lessonsError = "Unable to search lessons. Please try again.";
@@ -428,7 +435,16 @@
 
                         if (index !== -1) {
                             this.cart.splice(index, 1);
-                            lesson.availableInventory += 1;
+                            const currentLesson = this.lessons.find(function (item) {
+                                return item.id === lesson.id;
+                            });
+
+                            if (currentLesson) {
+                                currentLesson.availableInventory += 1;
+                            }
+                        }
+                        if (this.cart.length === 0) {
+                            this.showLesson = true;
                         }
                     },
                     onlyDigits(event) {

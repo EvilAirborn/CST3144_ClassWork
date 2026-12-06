@@ -293,6 +293,9 @@
                                 </label>
                             </div>
                             <button type="button" class="place-order" @click="submitForm" :disabled="!canCheckout || cart.length === 0">Place Order</button>
+                            <p v-if="!canCheckout" class="text-danger small">
+                                Enter both names using letters only and a phone number with at least 10 digits.
+                            </p>
                         </div>
 
                         <dialog ref="orderDialog" aria-labelledby="order-dialog-title" @cancel.prevent>
@@ -536,7 +539,7 @@
                     },
                     canCheckout() {
                         const namePattern = /^[A-Za-z]+( [A-Za-z]+)*$/;
-                        const phonePattern = /^[0-9]+$/;
+                        const phonePattern = /^[0-9]{10,}$/;
 
                         return namePattern.test(this.order.firstName) &&
                             namePattern.test(this.order.lastName) &&

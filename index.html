@@ -34,7 +34,7 @@
                         <a href="#lessons" @click="showLesson = true">Shop all</a>
                         <a href="#features">Our features</a>
                     </nav>
-                    <button class="bag-button" @click="showCheckout">
+                    <button class="bag-button" @click="showCheckout" :disabled="cart.length === 0">
                         <span class="fa-solid fa-bag-shopping"></span>
                         Your bag
                         <span class="bag-count">{{cartItemCount}}</span>
